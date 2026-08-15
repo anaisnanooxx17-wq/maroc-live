@@ -2,255 +2,747 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Maroc - Algérie : score en direct | WAFCON 2026</title>
 
-  <meta name="description" content="Maroc - Algérie en direct : suivez le score, la minute et les événements du match de la WAFCON 2026.">
+  <meta
+    name="description"
+    content="Découvrez le score du match Maroc - Algérie en direct. Suivez le score de la rencontre de la WAFCON 2026, les événements et le résultat en temps réel."
+  >
 
   <meta name="robots" content="index, follow">
 
+  <meta property="og:title" content="Maroc - Algérie : score en direct | WAFCON 2026">
+  <meta
+    property="og:description"
+    content="Découvrez le score du match Maroc - Algérie en direct."
+  >
+  <meta property="og:type" content="website">
+
   <style>
+
+    :root {
+      --background: #f4f5f7;
+      --card: #ffffff;
+      --text: #15171a;
+      --muted: #68707a;
+      --border: #e5e7eb;
+
+      --morocco: #c1272d;
+      --algeria: #006233;
+
+      --live: #c1272d;
+
+      --radius: 18px;
+    }
+
     * {
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: #f5f5f5;
-      color: #111;
+      background: var(--background);
+      color: var(--text);
+
+      font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+
+      line-height: 1.5;
     }
+
+    /* =========================
+       HEADER
+    ========================= */
 
     header {
-      background: #c1272d;
-      color: white;
-      padding: 16px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+
+      padding: 18px 20px;
+
       text-align: center;
-      font-weight: bold;
     }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand span:first-child {
+      color: var(--morocco);
+    }
+
+    .brand span:last-child {
+      color: var(--algeria);
+    }
+
+
+    /* =========================
+       MAIN
+    ========================= */
 
     main {
-      max-width: 700px;
-      margin: auto;
-      padding: 20px 15px;
+      width: 100%;
+      max-width: 760px;
+
+      margin: 0 auto;
+
+      padding: 24px 16px 50px;
     }
 
-    .card {
-      background: white;
-      border-radius: 18px;
-      padding: 25px 18px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+
+    /* =========================
+       MATCH CARD
+    ========================= */
+
+    .match-card {
+      background: var(--card);
+
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+
+      padding: 28px 20px 24px;
+
+      box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.05);
     }
 
     .competition {
-      color: #006233;
-      font-size: 13px;
-      font-weight: bold;
-      text-transform: uppercase;
       text-align: center;
+
+      font-size: 12px;
+      font-weight: 800;
+
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+
+      color: var(--muted);
+
+      margin-bottom: 10px;
     }
 
     h1 {
       text-align: center;
-      font-size: 27px;
-      margin: 10px 0;
+
+      font-size: clamp(27px, 6vw, 38px);
+
+      line-height: 1.15;
+
+      margin: 0;
+
+      font-weight: 800;
+
+      letter-spacing: -0.03em;
     }
 
-    .subtitle {
+    .headline {
       text-align: center;
-      color: #666;
+
+      margin: 10px auto 0;
+
+      color: var(--muted);
+
       font-size: 15px;
+
+      max-width: 520px;
     }
+
+
+    /* =========================
+       SCORE
+    ========================= */
 
     .scoreboard {
       display: grid;
+
       grid-template-columns: 1fr auto 1fr;
+
       align-items: center;
-      gap: 15px;
-      margin-top: 30px;
-      text-align: center;
+
+      gap: 14px;
+
+      margin-top: 34px;
     }
 
     .team {
-      font-size: 20px;
-      font-weight: bold;
+      text-align: center;
+
+      font-weight: 800;
+
+      font-size: 19px;
     }
 
     .flag {
       display: block;
+
       font-size: 42px;
+
       margin-bottom: 8px;
     }
 
-    .score {
-      font-size: 48px;
-      font-weight: 900;
+    .team-morocco {
+      color: var(--morocco);
     }
 
-    .live {
-      display: table;
-      margin: 20px auto 0;
-      padding: 8px 14px;
-      border-radius: 30px;
-      background: #fff0f0;
-      color: #c1272d;
-      font-weight: bold;
+    .team-algeria {
+      color: var(--algeria);
+    }
+
+    .score {
+      font-size: clamp(46px, 12vw, 70px);
+
+      line-height: 1;
+
+      font-weight: 900;
+
+      letter-spacing: -0.05em;
+
+      white-space: nowrap;
+    }
+
+    .score-separator {
+      color: #a0a5ab;
+
+      margin: 0 5px;
+    }
+
+
+    /* =========================
+       LIVE STATUS
+    ========================= */
+
+    .status {
+      display: flex;
+
+      align-items: center;
+      justify-content: center;
+
+      gap: 7px;
+
+      width: fit-content;
+
+      margin: 22px auto 0;
+
+      padding: 7px 13px;
+
+      border-radius: 999px;
+
+      background: #f5f5f5;
+
+      color: #4b525a;
+
+      font-size: 13px;
+
+      font-weight: 800;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+
+      border-radius: 50%;
+
+      background: var(--live);
+    }
+
+
+    /* =========================
+       MATCH INFORMATION
+    ========================= */
+
+    .match-info {
+      display: grid;
+
+      grid-template-columns: repeat(3, 1fr);
+
+      gap: 10px;
+
+      margin-top: 25px;
+    }
+
+    .info-item {
+      text-align: center;
+
+      padding: 13px 8px;
+
+      background: #f8f9fa;
+
+      border-radius: 12px;
+
       font-size: 13px;
     }
 
+    .info-label {
+      display: block;
+
+      color: var(--muted);
+
+      font-size: 11px;
+
+      text-transform: uppercase;
+
+      letter-spacing: 0.05em;
+
+      margin-bottom: 3px;
+    }
+
+    .info-value {
+      font-weight: 700;
+    }
+
+
+    /* =========================
+       SECTIONS
+    ========================= */
+
     .section {
-      background: white;
-      margin-top: 15px;
-      padding: 20px;
+      margin-top: 16px;
+
+      background: var(--card);
+
+      border: 1px solid var(--border);
+
       border-radius: 15px;
+
+      padding: 20px;
     }
 
     .section h2 {
-      margin-top: 0;
+      margin: 0 0 15px;
+
       font-size: 19px;
+
+      letter-spacing: -0.02em;
     }
 
+
+    /* =========================
+       ARABIC
+    ========================= */
+
+    .arabic {
+      direction: rtl;
+
+      text-align: right;
+
+      font-family:
+        "Noto Sans Arabic",
+        "Segoe UI",
+        Tahoma,
+        Arial,
+        sans-serif;
+    }
+
+    .arabic-title {
+      font-size: 19px;
+
+      font-weight: 800;
+
+      margin-bottom: 8px;
+    }
+
+    .arabic p {
+      margin: 0;
+
+      color: #555c65;
+
+      font-size: 16px;
+
+      line-height: 1.9;
+    }
+
+
+    /* =========================
+       EVENTS
+    ========================= */
+
     .event {
+      display: flex;
+
+      gap: 12px;
+
       padding: 12px 0;
-      border-bottom: 1px solid #eee;
+
+      border-bottom: 1px solid #eeeeee;
     }
 
     .event:last-child {
       border-bottom: none;
     }
 
-    .minute {
-      color: #006233;
-      font-weight: bold;
-      margin-right: 8px;
+    .event-minute {
+      min-width: 45px;
+
+      font-weight: 800;
+
+      color: #444b53;
     }
 
-    .ad {
-      text-align: center;
-      border: 1px dashed #aaa;
-      padding: 15px;
-      color: #777;
-      font-size: 12px;
+    .event-text {
+      color: #252a30;
     }
+
+    .empty {
+      color: var(--muted);
+
+      font-size: 14px;
+    }
+
+
+    /* =========================
+       AD
+    ========================= */
+
+    .ad-space {
+      text-align: center;
+
+      border: 1px dashed #c7cbd0;
+
+      border-radius: 10px;
+
+      padding: 15px;
+
+      color: #8a9097;
+
+      font-size: 11px;
+
+      text-transform: uppercase;
+
+      letter-spacing: 0.05em;
+    }
+
+
+    /* =========================
+       FOOTER
+    ========================= */
 
     footer {
-      max-width: 700px;
+      max-width: 760px;
+
       margin: auto;
-      padding: 25px 15px;
-      color: #777;
-      font-size: 12px;
-      line-height: 1.5;
+
+      padding: 10px 18px 40px;
+
+      color: #7a8088;
+
+      font-size: 11px;
+
       text-align: center;
+
+      line-height: 1.6;
     }
 
-    @media (max-width: 500px) {
-      h1 {
-        font-size: 23px;
+
+    /* =========================
+       MOBILE
+    ========================= */
+
+    @media (max-width: 560px) {
+
+      main {
+        padding-top: 14px;
+      }
+
+      .match-card {
+        padding: 24px 14px 20px;
+      }
+
+      .scoreboard {
+        gap: 5px;
       }
 
       .team {
-        font-size: 17px;
-      }
-
-      .score {
-        font-size: 38px;
+        font-size: 16px;
       }
 
       .flag {
-        font-size: 35px;
+        font-size: 34px;
       }
+
+      .match-info {
+        grid-template-columns: 1fr;
+      }
+
+      .info-item {
+        padding: 11px;
+      }
+
     }
+
   </style>
 </head>
 
+
 <body>
 
+
 <header>
-  🇲🇦 MAROC — SCORE EN DIRECT
+
+  <div class="brand">
+    <span>MAROC</span>
+    &nbsp;VS&nbsp;
+    <span>ALGÉRIE</span>
+  </div>
+
 </header>
+
 
 <main>
 
-  <div class="card">
+
+  <!-- =========================
+       SCORE PRINCIPAL
+  ========================== -->
+
+  <section class="match-card">
 
     <div class="competition">
       WAFCON 2026 · Match pour la 3e place
     </div>
 
-    <h1>Maroc - Algérie : score en direct</h1>
 
-    <p class="subtitle">
-      Suivez le score et les principaux événements du match en direct.
+    <h1>
+      Maroc VS Algérie
+    </h1>
+
+
+    <p class="headline">
+      Découvrez le score du match Maroc - Algérie en direct
     </p>
+
 
     <div class="scoreboard">
 
-      <div class="team">
+
+      <div class="team team-morocco">
+
         <span class="flag">🇲🇦</span>
+
         Maroc
+
       </div>
+
 
       <div class="score">
+
         <span id="maroc-score">0</span>
-        -
+
+        <span class="score-separator">-</span>
+
         <span id="algerie-score">0</span>
+
       </div>
 
-      <div class="team">
+
+      <div class="team team-algeria">
+
         <span class="flag">🇩🇿</span>
+
         Algérie
+
       </div>
 
+
     </div>
 
-    <div class="live">
-      🔴 EN DIRECT · <span id="minute">Avant-match</span>
+
+    <div class="status">
+
+      <span class="status-dot"></span>
+
+      <span id="match-status">
+        Avant-match
+      </span>
+
     </div>
 
-  </div>
+
+    <!-- =========================
+         INFORMATIONS RENCONTRE
+    ========================== -->
+
+    <div class="match-info">
 
 
-  <div class="section">
+      <div class="info-item">
 
-    <h2>⚡ Événements du match</h2>
+        <span class="info-label">
+          Date
+        </span>
+
+        <span class="info-value">
+          Samedi 15 août
+        </span>
+
+      </div>
+
+
+      <div class="info-item">
+
+        <span class="info-label">
+          Heure Maroc
+        </span>
+
+        <span class="info-value">
+          18h00
+        </span>
+
+      </div>
+
+
+      <div class="info-item">
+
+        <span class="info-label">
+          Heure France
+        </span>
+
+        <span class="info-value">
+          19h00
+        </span>
+
+      </div>
+
+
+    </div>
+
+
+    <div class="match-info">
+
+
+      <div class="info-item">
+
+        <span class="info-label">
+          Compétition
+        </span>
+
+        <span class="info-value">
+          WAFCON 2026
+        </span>
+
+      </div>
+
+
+      <div class="info-item">
+
+        <span class="info-label">
+          Rencontre
+        </span>
+
+        <span class="info-value">
+          3e place
+        </span>
+
+      </div>
+
+
+      <div class="info-item">
+
+        <span class="info-label">
+          Stade
+        </span>
+
+        <span class="info-value">
+          Stade Olympique de Rabat
+        </span>
+
+      </div>
+
+
+    </div>
+
+  </section>
+
+
+  <!-- =========================
+       ARABE
+  ========================== -->
+
+  <section class="section arabic">
+
+    <div class="arabic-title">
+      المغرب ضد الجزائر مباشرة
+    </div>
+
+    <p>
+      تابعو معنا نتيجة مباراة المغرب والجزائر للسيدات لحظة بلحظة.
+    </p>
+
+  </section>
+
+
+  <!-- =========================
+       ÉVÉNEMENTS
+  ========================== -->
+
+  <section class="section">
+
+    <h2>
+      Événements du match
+    </h2>
 
     <div id="events">
 
-      <div class="event">
-        <span class="minute">19:00</span>
-        Coup d'envoi du match
+      <div class="empty">
+        Le match n'a pas encore commencé.
       </div>
 
     </div>
 
-  </div>
+  </section>
 
 
-  <div class="section">
+  <!-- =========================
+       CONTEXTE
+  ========================== -->
 
-    <h2>🇲🇦 Maroc - Algérie</h2>
+  <section class="section">
+
+    <h2>
+      Maroc - Algérie : le match
+    </h2>
 
     <p>
-      Suivez ici le score du Maroc en direct pendant son match face à
-      l'Algérie dans la Coupe d'Afrique des Nations féminine 2026.
+      Retrouvez ici le score du match Maroc - Algérie en direct
+      dans le cadre de la Coupe d'Afrique des Nations féminine 2026
+      (WAFCON).
     </p>
 
     <p>
-      Cette page est destinée aux supporters souhaitant suivre rapidement
-      le résultat et les événements importants de la rencontre.
+      Cette page est consacrée au suivi du score et des principaux
+      événements de la rencontre.
     </p>
 
-  </div>
+  </section>
 
 
-  <div class="section">
+  <!-- =========================
+       PUBLICITÉ — PLACEHOLDER
+  ========================== -->
 
-    <div class="ad">
-      ESPACE PUBLICITAIRE
+  <section class="section">
+
+    <div class="ad-space">
+      Espace publicitaire
     </div>
 
-  </div>
+  </section>
+
 
 </main>
 
@@ -258,7 +750,7 @@
 <footer>
 
   Site indépendant consacré au suivi du match.
-  Les informations sont mises à jour pendant la rencontre.
+  Les informations affichées sont mises à jour pendant la rencontre.
 
 </footer>
 
