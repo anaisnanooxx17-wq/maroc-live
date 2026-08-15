@@ -1,815 +1,686 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+export async function onRequestGet({ env }) {
+  try {
+    const db = getDatabase(env);
 
-  <title>Contrôle Live — Maroc VS Algérie</title>
+    await ensureEventsTable(db);
 
-  <style>
-    * {
-      box-sizing: border-box;
+    const state = await getMatchState(db);
+    const events = await getEvents(db);
+
+    return json({
+      maroc_score: state.maroc_score,
+      algerie_score: state.algerie_score,
+      status: state.status,
+      clock: getClock(state),
+      events
+    });
+
+  } catch (error) {
+    console.error("GET /api/score:", error);
+
+    return json({
+      error: "Impossible de récupérer l'état du match."
+    }, 500);
+  }
+}
+
+
+export async function onRequestPost({ request, env }) {
+  try {
+    const db = getDatabase(env);
+
+    await ensureEventsTable(db);
+
+    // Protection du panneau de contrôle
+    const adminKey = env.ADMIN_KEY;
+
+    if (!adminKey) {
+      return json({
+        error: "Configuration serveur incomplète."
+      }, 500);
     }
 
-    body {
-      margin: 0;
-      background: #f3f4f6;
-      color: #15171a;
-      font-family:
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        Roboto,
-        Arial,
-        sans-serif;
+    const providedKey =
+      request.headers.get("X-Admin-Key");
+
+    if (!providedKey || providedKey !== adminKey) {
+      return json({
+        error: "Accès refusé."
+      }, 401);
     }
 
-    button {
-      border: 0;
-      font: inherit;
-      font-weight: 800;
-      cursor: pointer;
-      touch-action: manipulation;
+    let body;
+
+    try {
+      body = await request.json();
+    } catch {
+      return json({
+        error: "Requête JSON invalide."
+      }, 400);
     }
 
-    header {
-      background: #15171a;
-      color: white;
-      padding: 16px;
-      text-align: center;
+    const action = body?.action;
+
+    if (!action) {
+      return json({
+        error: "Action manquante."
+      }, 400);
     }
 
-    header strong {
-      font-size: 14px;
-      letter-spacing: .04em;
-    }
 
-    main {
-      max-width: 520px;
-      margin: auto;
-      padding: 14px;
-    }
+    // =========================
+    // ÉTAT ACTUEL
+    // =========================
 
-    .card {
-      background: white;
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 18px rgba(0,0,0,.06);
-    }
+    const state = await getMatchState(db);
 
-    .status {
-      text-align: center;
-      color: #666;
-      font-size: 14px;
-      font-weight: 800;
-    }
 
-    .clock {
-      text-align: center;
-      font-size: 44px;
-      font-weight: 900;
-      margin: 4px 0;
-    }
+    // =========================
+    // DÉMARRER
+    // =========================
 
-    .score {
-      text-align: center;
-      font-size: 54px;
-      font-weight: 900;
-      margin: 8px 0 20px;
-    }
+    if (action === "start") {
 
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    button {
-      min-height: 60px;
-      border-radius: 14px;
-    }
-
-    .morocco {
-      background: #f5d7d8;
-      color: #9d1f24;
-    }
-
-    .algeria {
-      background: #d8ebe2;
-      color: #006233;
-    }
-
-    .dark {
-      background: #15171a;
-      color: white;
-    }
-
-    .light {
-      background: #e9eaec;
-      color: #333;
-    }
-
-    .danger {
-      background: #f1dddd;
-      color: #8b1d1d;
-    }
-
-    .full {
-      width: 100%;
-      margin-top: 10px;
-    }
-
-    h3 {
-      margin-top: 0;
-      font-size: 16px;
-    }
-
-    #message {
-      text-align: center;
-      min-height: 24px;
-      font-weight: 800;
-    }
-
-    .events {
-      font-size: 14px;
-    }
-
-    .event {
-      display: flex;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid #eee;
-    }
-
-    .minute {
-      font-weight: 900;
-      min-width: 40px;
-    }
-
-    .event-text {
-      flex: 1;
-    }
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,.5);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .modal.open {
-      display: flex;
-    }
-
-    .modal-content {
-      width: 100%;
-      max-width: 520px;
-      background: white;
-      border-radius: 22px 22px 0 0;
-      padding: 20px;
-    }
-
-    .player {
-      width: 100%;
-      background: #f0f1f3;
-      color: #222;
-      margin-bottom: 8px;
-      text-align: left;
-      padding: 12px;
-    }
-
-    .player.selected {
-      background: #15171a;
-      color: white;
-    }
-
-    .penalty {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #f5f5f5;
-      padding: 13px;
-      border-radius: 12px;
-      margin: 12px 0;
-    }
-
-    .penalty input {
-      width: 20px;
-      height: 20px;
-    }
-
-    @media (min-width: 600px) {
-      .modal {
-        align-items: center;
+      if (
+        state.clock_status === "running"
+      ) {
+        return await currentResponse(db);
       }
 
-      .modal-content {
-        border-radius: 22px;
-      }
+      await db.prepare(`
+        UPDATE match_state
+        SET
+          clock_status = 'running',
+          clock_started_at = ?,
+          status = 'En direct',
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = 1
+      `)
+      .bind(Date.now())
+      .run();
+
+      return await currentResponse(db);
     }
-  </style>
-</head>
 
-<body>
 
-<header>
-  <strong>MAROC VS ALGÉRIE — CONTRÔLE LIVE</strong>
-</header>
+    // =========================
+    // MI-TEMPS
+    // =========================
+
+    if (action === "pause") {
 
-<main>
+      const elapsed =
+        calculateElapsedSeconds(state);
 
-  <section class="card">
+      await db.prepare(`
+        UPDATE match_state
+        SET
+          elapsed_seconds = ?,
+          clock_status = 'paused',
+          clock_started_at = NULL,
+          status = 'Mi-temps',
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = 1
+      `)
+      .bind(elapsed)
+      .run();
+
+      return await currentResponse(db);
+    }
+
+
+    // =========================
+    // REPRENDRE
+    // =========================
+
+    if (action === "resume") {
+
+      await db.prepare(`
+        UPDATE match_state
+        SET
+          clock_status = 'running',
+          clock_started_at = ?,
+          status = 'En direct',
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = 1
+      `)
+      .bind(Date.now())
+      .run();
+
+      return await currentResponse(db);
+    }
+
+
+    // =========================
+    // FIN DU MATCH
+    // =========================
+
+    if (action === "finish") {
+
+      const elapsed =
+        calculateElapsedSeconds(state);
+
+      await db.prepare(`
+        UPDATE match_state
+        SET
+          elapsed_seconds = ?,
+          clock_status = 'finished',
+          clock_started_at = NULL,
+          status = 'Fin du match',
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = 1
+      `)
+      .bind(elapsed)
+      .run();
+
+      return await currentResponse(db);
+    }
+
+
+    // =========================
+    // BUT
+    // =========================
+
+    if (action === "goal") {
+
+      const team =
+        normalizeTeam(body.team);
+
+      if (!team) {
+        return json({
+          error: "Équipe invalide."
+        }, 400);
+      }
+
+      const player =
+        normalizePlayer(body.player);
+
+      if (!player) {
+        return json({
+          error: "Buteuse manquante."
+        }, 400);
+      }
+
+      const elapsed =
+        calculateElapsedSeconds(state);
+
+      const minute =
+        footballMinute(elapsed);
+
+      const penalty =
+        body.penalty === true ? 1 : 0;
+
+
+      await db.batch([
+
+        db.prepare(`
+          INSERT INTO match_events
+          (
+            type,
+            team,
+            player,
+            card,
+            penalty,
+            minute,
+            created_at
+          )
+          VALUES
+          (
+            'goal',
+            ?,
+            ?,
+            NULL,
+            ?,
+            ?,
+            CURRENT_TIMESTAMP
+          )
+        `)
+        .bind(
+          team,
+          player,
+          penalty,
+          minute
+        ),
+
+        db.prepare(`
+          UPDATE match_state
+          SET
+            maroc_score =
+              CASE
+                WHEN ? = 'maroc'
+                THEN maroc_score + 1
+                ELSE maroc_score
+              END,
+
+            algerie_score =
+              CASE
+                WHEN ? = 'algerie'
+                THEN algerie_score + 1
+                ELSE algerie_score
+              END,
+
+            updated_at = CURRENT_TIMESTAMP
+
+          WHERE id = 1
+        `)
+        .bind(team, team)
+
+      ]);
+
+      return await currentResponse(db);
+    }
+
+
+    // =========================
+    // CARTON
+    // =========================
+
+    if (action === "card") {
+
+      const team =
+        normalizeTeam(body.team);
+
+      if (!team) {
+        return json({
+          error: "Équipe invalide."
+        }, 400);
+      }
+
+      const card =
+        body.card === "jaune" ||
+        body.card === "rouge"
+          ? body.card
+          : null;
+
+      if (!card) {
+        return json({
+          error: "Type de carton invalide."
+        }, 400);
+      }
+
+      const elapsed =
+        calculateElapsedSeconds(state);
+
+      const minute =
+        footballMinute(elapsed);
+
+
+      await db.prepare(`
+        INSERT INTO match_events
+        (
+          type,
+          team,
+          player,
+          card,
+          penalty,
+          minute,
+          created_at
+        )
+        VALUES
+        (
+          'card',
+          ?,
+          NULL,
+          ?,
+          0,
+          ?,
+          CURRENT_TIMESTAMP
+        )
+      `)
+      .bind(
+        team,
+        card,
+        minute
+      )
+      .run();
+
+      return await currentResponse(db);
+    }
+
+
+    // =========================
+    // ANNULER
+    // =========================
+
+    if (action === "undo") {
+
+      const last =
+        await db.prepare(`
+          SELECT *
+          FROM match_events
+          ORDER BY id DESC
+          LIMIT 1
+        `)
+        .first();
+
+      if (!last) {
+        return json({
+          error: "Aucune action à annuler."
+        }, 400);
+      }
+
+
+      // Si c'était un but,
+      // on remet le score à jour.
+
+      if (last.type === "goal") {
+
+        if (last.team === "maroc") {
+
+          await db.prepare(`
+            UPDATE match_state
+            SET
+              maroc_score =
+                CASE
+                  WHEN maroc_score > 0
+                  THEN maroc_score - 1
+                  ELSE 0
+                END,
+              updated_at = CURRENT_TIMESTAMP
+            WHERE id = 1
+          `)
+          .run();
+
+        }
+
+
+        if (last.team === "algerie") {
+
+          await db.prepare(`
+            UPDATE match_state
+            SET
+              algerie_score =
+                CASE
+                  WHEN algerie_score > 0
+                  THEN algerie_score - 1
+                  ELSE 0
+                END,
+              updated_at = CURRENT_TIMESTAMP
+            WHERE id = 1
+          `)
+          .run();
+
+        }
+
+      }
+
+
+      await db.prepare(`
+        DELETE FROM match_events
+        WHERE id = ?
+      `)
+      .bind(last.id)
+      .run();
+
+      return await currentResponse(db);
+    }
+
+
+    return json({
+      error: "Action inconnue."
+    }, 400);
+
+
+  } catch (error) {
+
+    console.error("POST /api/score:", error);
+
+    return json({
+      error: "Erreur interne du serveur."
+    }, 500);
+  }
+}
+
+
+// =====================================
+// DATABASE
+// =====================================
+
+function getDatabase(env) {
+
+  if (!env?.DB) {
+    throw new Error("Binding D1 DB introuvable.");
+  }
+
+  return env.DB;
+}
+
+
+async function ensureEventsTable(db) {
+
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS match_events (
+
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-    <div class="status" id="status">
-      AVANT-MATCH
-    </div>
+      type TEXT NOT NULL,
 
-    <div class="clock" id="clock">
-      00:00
-    </div>
+      team TEXT,
 
-    <div class="score">
-      <span id="marocScore">0</span>
-      —
-      <span id="algerieScore">0</span>
-    </div>
+      player TEXT,
 
-    <div class="actions">
+      card TEXT,
 
-      <button
-        class="morocco"
-        onclick="openGoal('maroc')">
-        ⚽ BUT MAROC
-      </button>
+      penalty INTEGER DEFAULT 0,
 
-      <button
-        class="algeria"
-        onclick="openGoal('algerie')">
-        ⚽ BUT ALGÉRIE
-      </button>
+      minute INTEGER DEFAULT 0,
 
-    </div>
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
 
-  </section>
+    )
+  `)
+  .run();
+}
 
 
-  <section class="card">
+async function getMatchState(db) {
 
-    <h3>⏱️ Match</h3>
+  const state =
+    await db.prepare(`
+      SELECT *
+      FROM match_state
+      WHERE id = 1
+      LIMIT 1
+    `)
+    .first();
 
-    <div class="actions">
+  if (!state) {
+    throw new Error(
+      "match_state id=1 introuvable."
+    );
+  }
 
-      <button
-        class="dark"
-        onclick="sendAction('start')">
-        ▶️ DÉMARRER
-      </button>
+  return state;
+}
 
-      <button
-        class="light"
-        onclick="sendAction('pause')">
-        ⏸️ MI-TEMPS
-      </button>
 
-      <button
-        class="dark"
-        onclick="sendAction('resume')">
-        ▶️ REPRENDRE
-      </button>
+async function getEvents(db) {
 
-      <button
-        class="danger"
-        onclick="sendAction('finish')">
-        🏁 FIN
-      </button>
+  const result =
+    await db.prepare(`
+      SELECT
+        id,
+        type,
+        team,
+        player,
+        card,
+        penalty,
+        minute,
+        created_at
 
-    </div>
+      FROM match_events
 
-  </section>
+      ORDER BY id ASC
+    `)
+    .all();
 
+  return result.results || [];
+}
 
-  <section class="card">
 
-    <h3>🟨 / 🟥 Cartons</h3>
+// =====================================
+// CHRONO
+// =====================================
 
-    <div class="actions">
+function calculateElapsedSeconds(state) {
 
-      <button
-        class="light"
-        onclick="sendCard('maroc','jaune')">
-        🟨 MAROC
-      </button>
+  let seconds =
+    Number(state.elapsed_seconds || 0);
 
-      <button
-        class="light"
-        onclick="sendCard('algerie','jaune')">
-        🟨 ALGÉRIE
-      </button>
+  if (
+    state.clock_status === "running" &&
+    state.clock_started_at
+  ) {
 
-      <button
-        class="danger"
-        onclick="sendCard('maroc','rouge')">
-        🟥 MAROC
-      </button>
+    const additional =
+      Math.floor(
+        (
+          Date.now() -
+          Number(state.clock_started_at)
+        ) / 1000
+      );
 
-      <button
-        class="danger"
-        onclick="sendCard('algerie','rouge')">
-        🟥 ALGÉRIE
-      </button>
+    seconds += Math.max(0, additional);
+  }
 
-    </div>
+  return Math.max(0, seconds);
+}
 
-  </section>
 
+function getClock(state) {
 
-  <section class="card">
+  const seconds =
+    calculateElapsedSeconds(state);
 
-    <h3>Dernières actions</h3>
+  return {
 
-    <div
-      id="events"
-      class="events">
-      Aucune action.
-    </div>
+    seconds,
 
-    <button
-      class="full light"
-      onclick="sendAction('undo')">
-      ↩️ ANNULER DERNIÈRE ACTION
-    </button>
+    display:
+      formatClock(seconds),
 
-  </section>
-
-  <div id="message"></div>
-
-</main>
-
-
-<!-- FENÊTRE BUT -->
-
-<div
-  id="goalModal"
-  class="modal">
-
-  <div class="modal-content">
-
-    <h2 id="goalTitle">
-      Buteuse
-    </h2>
-
-    <div id="players"></div>
-
-    <label class="penalty">
-
-      <input
-        type="checkbox"
-        id="penalty">
-
-      <span>Penalty</span>
-
-    </label>
-
-    <div class="actions">
-
-      <button
-        class="light"
-        onclick="closeGoal()">
-        ANNULER
-      </button>
-
-      <button
-        class="dark"
-        onclick="confirmGoal()">
-        VALIDER
-      </button>
-
-    </div>
-
-  </div>
-
-</div>
-
-
-<script>
-
-  /*
-   * IMPORTANT
-   *
-   * Pour l'instant, la clé n'est PAS écrite ici.
-   *
-   * On va la configurer proprement à l'étape suivante.
-   */
-
-  const API_URL = "/api/score";
-
-
-  const players = {
-
-    maroc: [
-      "Sakina Ouzraoui",
-      "Ibtissam Jraïdi",
-      "Sanaa Mssoudy",
-      "Fatima Tagnaout"
-    ],
-
-    algerie: [
-      "Lina Boussaha",
-      "Lynda Bendris",
-      "Inès Khiri",
-      "Nouhed Naïli"
-    ]
+    status:
+      state.clock_status || "stopped"
 
   };
+}
 
 
-  let selectedTeam = null;
-  let selectedPlayer = null;
+function formatClock(seconds) {
+
+  const minutes =
+    Math.floor(seconds / 60)
+      .toString()
+      .padStart(2, "0");
+
+  const secs =
+    (seconds % 60)
+      .toString()
+      .padStart(2, "0");
+
+  return `${minutes}:${secs}`;
+}
 
 
-  async function api(action, extra = {}) {
+// =====================================
+// MINUTE FOOTBALL
+// =====================================
 
-    try {
+function footballMinute(seconds) {
 
-      const response =
-        await fetch(API_URL, {
+  const minute =
+    Math.floor(seconds / 60) + 1;
 
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-
-            /*
-             * La clé sera ajoutée à l'étape suivante.
-             */
-            "X-Admin-Key": window.ADMIN_KEY || ""
-          },
-
-          body: JSON.stringify({
-            action,
-            ...extra
-          })
-
-        });
+  return Math.max(1, minute);
+}
 
 
-      const data =
-        await response.json();
+// =====================================
+// VALIDATION
+// =====================================
+
+function normalizeTeam(team) {
+
+  if (team === "maroc") {
+    return "maroc";
+  }
+
+  if (team === "algerie") {
+    return "algerie";
+  }
+
+  return null;
+}
 
 
-      if (!response.ok) {
+function normalizePlayer(player) {
 
-        throw new Error(
-          data.error || "Erreur serveur"
-        );
+  if (
+    typeof player !== "string"
+  ) {
+    return null;
+  }
 
+  const clean =
+    player.trim();
+
+  if (
+    clean.length < 2 ||
+    clean.length > 80
+  ) {
+    return null;
+  }
+
+  return clean;
+}
+
+
+// =====================================
+// RESPONSE
+// =====================================
+
+async function currentResponse(db) {
+
+  const state =
+    await getMatchState(db);
+
+  const events =
+    await getEvents(db);
+
+  return json({
+
+    maroc_score:
+      Number(state.maroc_score || 0),
+
+    algerie_score:
+      Number(state.algerie_score || 0),
+
+    status:
+      state.status || "Avant-match",
+
+    clock:
+      getClock(state),
+
+    events
+
+  });
+}
+
+
+function json(data, status = 200) {
+
+  return new Response(
+    JSON.stringify(data),
+    {
+      status,
+
+      headers: {
+        "Content-Type":
+          "application/json; charset=utf-8",
+
+        "Cache-Control":
+          "no-store"
       }
-
-
-      updateInterface(data);
-
-      showMessage("✓ Mise à jour");
-
-      return data;
-
-
-    } catch (error) {
-
-      console.error(error);
-
-      showMessage(
-        "❌ " + error.message
-      );
-
     }
-
-  }
-
-
-  function sendAction(action) {
-
-    api(action);
-
-  }
-
-
-  function sendCard(team, card) {
-
-    api("card", {
-      team,
-      card
-    });
-
-  }
-
-
-  function openGoal(team) {
-
-    selectedTeam = team;
-    selectedPlayer = null;
-
-    document
-      .getElementById("penalty")
-      .checked = false;
-
-
-    document
-      .getElementById("goalTitle")
-      .textContent =
-        team === "maroc"
-          ? "Buteuse — Maroc"
-          : "Buteuse — Algérie";
-
-
-    const container =
-      document.getElementById("players");
-
-    container.innerHTML = "";
-
-
-    players[team].forEach(player => {
-
-      const button =
-        document.createElement("button");
-
-      button.className = "player";
-
-      button.textContent =
-        player;
-
-
-      button.onclick = () => {
-
-        selectedPlayer =
-          player;
-
-        document
-          .querySelectorAll(".player")
-          .forEach(item => {
-
-            item.classList.remove(
-              "selected"
-            );
-
-          });
-
-        button.classList.add(
-          "selected"
-        );
-
-      };
-
-
-      container.appendChild(
-        button
-      );
-
-    });
-
-
-    document
-      .getElementById("goalModal")
-      .classList.add("open");
-
-  }
-
-
-  function closeGoal() {
-
-    document
-      .getElementById("goalModal")
-      .classList.remove("open");
-
-  }
-
-
-  function confirmGoal() {
-
-    if (!selectedPlayer) {
-
-      showMessage(
-        "Choisis la buteuse."
-      );
-
-      return;
-
-    }
-
-
-    const penalty =
-      document
-        .getElementById("penalty")
-        .checked;
-
-
-    api("goal", {
-
-      team:
-        selectedTeam,
-
-      player:
-        selectedPlayer,
-
-      penalty
-
-    });
-
-
-    closeGoal();
-
-  }
-
-
-  function updateInterface(data) {
-
-    document
-      .getElementById("marocScore")
-      .textContent =
-        data.maroc_score ?? 0;
-
-
-    document
-      .getElementById("algerieScore")
-      .textContent =
-        data.algerie_score ?? 0;
-
-
-    document
-      .getElementById("status")
-      .textContent =
-        (
-          data.status ||
-          "Avant-match"
-        ).toUpperCase();
-
-
-    if (data.clock) {
-
-      document
-        .getElementById("clock")
-        .textContent =
-          data.clock.display;
-
-    }
-
-
-    renderEvents(
-      data.events || []
-    );
-
-  }
-
-
-  function renderEvents(events) {
-
-    const container =
-      document.getElementById(
-        "events"
-      );
-
-
-    if (!events.length) {
-
-      container.textContent =
-        "Aucune action.";
-
-      return;
-
-    }
-
-
-    container.innerHTML =
-      events
-        .slice()
-        .reverse()
-        .map(event => {
-
-          if (
-            event.type === "goal"
-          ) {
-
-            const team =
-              event.team === "maroc"
-                ? "Maroc"
-                : "Algérie";
-
-
-            const penalty =
-              event.penalty
-                ? " — penalty"
-                : "";
-
-
-            return `
-              <div class="event">
-                <span class="minute">
-                  ${event.minute}'
-                </span>
-
-                <span class="event-text">
-                  ⚽ ${team} — ${event.player}${penalty}
-                </span>
-              </div>
-            `;
-
-          }
-
-
-          if (
-            event.type === "card"
-          ) {
-
-            const team =
-              event.team === "maroc"
-                ? "Maroc"
-                : "Algérie";
-
-
-            const icon =
-              event.card === "jaune"
-                ? "🟨"
-                : "🟥";
-
-
-            return `
-              <div class="event">
-                <span class="minute">
-                  ${event.minute}'
-                </span>
-
-                <span class="event-text">
-                  ${icon} ${team}
-                </span>
-              </div>
-            `;
-
-          }
-
-
-          return "";
-
-        })
-        .join("");
-
-  }
-
-
-  async function loadState() {
-
-    try {
-
-      const response =
-        await fetch(API_URL, {
-          cache: "no-store"
-        });
-
-
-      const data =
-        await response.json();
-
-
-      updateInterface(data);
-
-
-    } catch (error) {
-
-      showMessage(
-        "❌ Impossible de charger le match."
-      );
-
-    }
-
-  }
-
-
-  function showMessage(text) {
-
-    const element =
-      document.getElementById(
-        "message"
-      );
-
-
-    element.textContent =
-      text;
-
-
-    setTimeout(() => {
-
-      element.textContent = "";
-
-    }, 2500);
-
-  }
-
-
-  loadState();
-
-</script>
-
-</body>
-</html>
-<!-- production config -->
+  );
+}
