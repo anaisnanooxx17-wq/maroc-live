@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#15171a">
 
-  <title>Contrôle — Maroc VS Algérie</title>
+  <title>Contrôle Live — Maroc VS Algérie</title>
 
   <style>
     * {
@@ -24,37 +25,63 @@
         sans-serif;
     }
 
+    button {
+      border: 0;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     header {
       background: #15171a;
       color: white;
-      padding: 18px;
+      padding: 16px;
       text-align: center;
     }
 
     header strong {
-      font-size: 16px;
-      letter-spacing: .04em;
+      font-size: 14px;
+      letter-spacing: .05em;
     }
 
     main {
       max-width: 520px;
       margin: auto;
-      padding: 16px;
+      padding: 14px;
     }
 
     .card {
       background: white;
       border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 5px 20px rgba(0,0,0,.06);
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,.06);
+    }
+
+    .status {
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .clock {
+      text-align: center;
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      margin: 0;
     }
 
     .score {
       text-align: center;
       font-size: 54px;
+      line-height: 1;
       font-weight: 900;
-      margin: 8px 0 18px;
+      margin: 8px 0 20px;
     }
 
     .teams {
@@ -63,15 +90,10 @@
       gap: 10px;
     }
 
-    button {
-      border: 0;
-      border-radius: 14px;
-      min-height: 58px;
-      padding: 12px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      touch-action: manipulation;
+    .big {
+      min-height: 68px;
+      border-radius: 15px;
+      font-size: 17px;
     }
 
     .morocco {
@@ -99,50 +121,139 @@
       color: #8b1d1d;
     }
 
-    .minute {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    input {
+    .full {
       width: 100%;
-      min-height: 55px;
-      border: 1px solid #d7d9dd;
-      border-radius: 12px;
-      font-size: 22px;
-      text-align: center;
-      font-weight: 800;
+      min-height: 58px;
+      border-radius: 14px;
+      margin-top: 10px;
     }
 
-    .status {
-      text-align: center;
-      font-weight: 800;
-      color: #666;
-      margin-bottom: 12px;
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 16px;
     }
 
-    .grid {
+    .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    #message {
-      text-align: center;
-      min-height: 22px;
-      margin-top: 12px;
-      font-size: 14px;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.48);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: white;
+      border-radius: 22px 22px 0 0;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0 0 16px;
+      font-size: 21px;
+    }
+
+    .player {
+      width: 100%;
+      min-height: 52px;
+      margin-bottom: 8px;
+      background: #f0f1f3;
+      color: #222;
+      border-radius: 12px;
+      text-align: left;
+      padding: 12px 15px;
+    }
+
+    .player.selected {
+      background: #15171a;
+      color: white;
+    }
+
+    .penalty-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 15px 0;
+      padding: 13px;
+      background: #f5f5f5;
+      border-radius: 12px;
       font-weight: 700;
     }
 
-    .warning {
-      background: #fff7df;
-      color: #735600;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      margin-bottom: 14px;
+    .penalty-row input {
+      width: 21px;
+      height: 21px;
+    }
+
+    .modal-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-buttons button {
+      min-height: 54px;
+      border-radius: 13px;
+    }
+
+    #message {
+      text-align: center;
+      min-height: 22px;
+      margin: 10px 0;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .events {
+      margin-top: 4px;
+    }
+
+    .event {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+
+    .event:last-child {
+      border-bottom: 0;
+    }
+
+    .event-minute {
+      font-weight: 900;
+      min-width: 42px;
+    }
+
+    .event-text {
+      flex: 1;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+
+      .modal {
+        border-radius: 22px;
+      }
     }
   </style>
 </head>
@@ -155,14 +266,14 @@
 
 <main>
 
-  <div class="warning">
-    ⚠️ Cette page est ton panneau de contrôle. Ne partage pas cette adresse.
-  </div>
-
   <section class="card">
 
     <div class="status" id="status">
-      Connexion...
+      AVANT-MATCH
+    </div>
+
+    <div class="clock" id="clock">
+      00:00
     </div>
 
     <div class="score">
@@ -173,20 +284,51 @@
 
     <div class="teams">
 
-      <button class="morocco" onclick="changeScore('maroc', 1)">
+      <button
+        class="big morocco"
+        onclick="openGoalModal('maroc')">
         ⚽ BUT MAROC
       </button>
 
-      <button class="algeria" onclick="changeScore('algerie', 1)">
+      <button
+        class="big algeria"
+        onclick="openGoalModal('algerie')">
         ⚽ BUT ALGÉRIE
       </button>
 
-      <button class="secondary" onclick="changeScore('maroc', -1)">
-        − MAROC
+    </div>
+
+  </section>
+
+
+  <section class="card">
+
+    <h3 class="section-title">⏱️ Match</h3>
+
+    <div class="actions">
+
+      <button
+        class="big dark"
+        onclick="startMatch()">
+        ▶️ DÉMARRER
       </button>
 
-      <button class="secondary" onclick="changeScore('algerie', -1)">
-        − ALGÉRIE
+      <button
+        class="big secondary"
+        onclick="halfTime()">
+        ⏸️ MI-TEMPS
+      </button>
+
+      <button
+        class="big dark"
+        onclick="resumeMatch()">
+        ▶️ REPRENDRE
+      </button>
+
+      <button
+        class="big danger"
+        onclick="finishMatch()">
+        🏁 FIN DU MATCH
       </button>
 
     </div>
@@ -196,20 +338,32 @@
 
   <section class="card">
 
-    <h3>⏱️ Minute du match</h3>
+    <h3 class="section-title">🟨 / 🟥 Cartons</h3>
 
-    <div class="minute">
+    <div class="actions">
 
-      <input
-        id="minute"
-        type="number"
-        min="0"
-        max="130"
-        value="0"
-      >
+      <button
+        class="big secondary"
+        onclick="addCard('maroc','jaune')">
+        🟨 MAROC
+      </button>
 
-      <button class="dark" onclick="updateMatch()">
-        METTRE À JOUR
+      <button
+        class="big secondary"
+        onclick="addCard('algerie','jaune')">
+        🟨 ALGÉRIE
+      </button>
+
+      <button
+        class="big danger"
+        onclick="addCard('maroc','rouge')">
+        🟥 MAROC
+      </button>
+
+      <button
+        class="big danger"
+        onclick="addCard('algerie','rouge')">
+        🟥 ALGÉRIE
       </button>
 
     </div>
@@ -219,27 +373,19 @@
 
   <section class="card">
 
-    <h3>Statut</h3>
+    <h3 class="section-title">Dernières actions</h3>
 
-    <div class="grid">
-
-      <button class="secondary" onclick="setStatus('Avant-match')">
-        AVANT-MATCH
-      </button>
-
-      <button class="morocco" onclick="setStatus('En direct')">
-        🔴 EN DIRECT
-      </button>
-
-      <button class="secondary" onclick="setStatus('Mi-temps')">
-        MI-TEMPS
-      </button>
-
-      <button class="dark" onclick="setStatus('Fin du match')">
-        FIN DU MATCH
-      </button>
-
+    <div id="events" class="events">
+      <div style="color:#777;font-size:14px;">
+        Aucune action pour le moment.
+      </div>
     </div>
+
+    <button
+      class="full secondary"
+      onclick="undoLast()">
+      ↩️ ANNULER DERNIÈRE ACTION
+    </button>
 
   </section>
 
@@ -249,124 +395,533 @@
 </main>
 
 
+<!-- MODAL BUT -->
+
+<div
+  id="goalModal"
+  class="modal-backdrop"
+  onclick="closeModalOutside(event)">
+
+  <div class="modal">
+
+    <h2 id="goalTitle">
+      Buteuse
+    </h2>
+
+    <div id="players"></div>
+
+    <label class="penalty-row">
+
+      <input
+        type="checkbox"
+        id="penalty">
+
+      <span>Penalty</span>
+
+    </label>
+
+    <div class="modal-buttons">
+
+      <button
+        class="secondary"
+        onclick="closeGoalModal()">
+        ANNULER
+      </button>
+
+      <button
+        class="dark"
+        onclick="confirmGoal()">
+        VALIDER
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
 <script>
+
+  const players = {
+
+    maroc: [
+      "Sakina Ouzraoui",
+      "Ibtissam Jraïdi",
+      "Sanaa Mssoudy",
+      "Fatima Tagnaout"
+    ],
+
+    algerie: [
+      "Lina Boussaha",
+      "Lynda Bendris",
+      "Inès Khiri",
+      "Nouhed Naïli"
+    ]
+
+  };
+
 
   let marocScore = 0;
   let algerieScore = 0;
 
-  async function loadScore() {
+  let currentStatus = "Avant-match";
 
-    try {
+  let currentTeam = null;
+  let selectedPlayer = null;
 
-      const response = await fetch('/api/score');
+  let events = [];
 
-      const data = await response.json();
+  let timerInterval = null;
 
-      marocScore = data.maroc_score || 0;
-      algerieScore = data.algerie_score || 0;
+  let matchSeconds = 0;
 
-      document.getElementById('minute').value =
-        data.minute || 0;
+  let timerRunning = false;
 
-      document.getElementById('marocScore').textContent =
-        marocScore;
 
-      document.getElementById('algerieScore').textContent =
-        algerieScore;
+  function formatTime(seconds) {
 
-      document.getElementById('status').textContent =
-        data.status || 'Avant-match';
+    const minutes =
+      Math.floor(seconds / 60)
+        .toString()
+        .padStart(2, "0");
 
-    } catch (error) {
+    const secs =
+      (seconds % 60)
+        .toString()
+        .padStart(2, "0");
 
-      document.getElementById('status').textContent =
-        'Erreur de connexion';
+    return `${minutes}:${secs}`;
 
+  }
+
+
+  function updateClock() {
+
+    document.getElementById("clock").textContent =
+      formatTime(matchSeconds);
+
+  }
+
+
+  function startTimer() {
+
+    if (timerInterval) return;
+
+    timerRunning = true;
+
+    timerInterval = setInterval(() => {
+
+      matchSeconds++;
+
+      updateClock();
+
+    }, 1000);
+
+  }
+
+
+  function stopTimer() {
+
+    clearInterval(timerInterval);
+
+    timerInterval = null;
+
+    timerRunning = false;
+
+  }
+
+
+  async function startMatch() {
+
+    currentStatus = "En direct";
+
+    startTimer();
+
+    await saveState();
+
+  }
+
+
+  async function halfTime() {
+
+    currentStatus = "Mi-temps";
+
+    stopTimer();
+
+    await saveState();
+
+  }
+
+
+  async function resumeMatch() {
+
+    currentStatus = "En direct";
+
+    startTimer();
+
+    await saveState();
+
+  }
+
+
+  async function finishMatch() {
+
+    currentStatus = "Fin du match";
+
+    stopTimer();
+
+    await saveState();
+
+  }
+
+
+  function openGoalModal(team) {
+
+    currentTeam = team;
+
+    selectedPlayer = null;
+
+    document.getElementById("penalty").checked = false;
+
+    const title =
+      team === "maroc"
+        ? "Buteuse — Maroc"
+        : "Buteuse — Algérie";
+
+    document.getElementById("goalTitle").textContent =
+      title;
+
+    const container =
+      document.getElementById("players");
+
+    container.innerHTML = "";
+
+    players[team].forEach(player => {
+
+      const button =
+        document.createElement("button");
+
+      button.className = "player";
+
+      button.textContent = player;
+
+      button.onclick = () => {
+
+        selectedPlayer = player;
+
+        document
+          .querySelectorAll(".player")
+          .forEach(item =>
+            item.classList.remove("selected")
+          );
+
+        button.classList.add("selected");
+
+      };
+
+      container.appendChild(button);
+
+    });
+
+    document
+      .getElementById("goalModal")
+      .classList.add("open");
+
+  }
+
+
+  function closeGoalModal() {
+
+    document
+      .getElementById("goalModal")
+      .classList.remove("open");
+
+  }
+
+
+  function closeModalOutside(event) {
+
+    if (event.target.id === "goalModal") {
+      closeGoalModal();
     }
 
   }
 
 
-  async function updateMatch(statusOverride = null) {
+  async function confirmGoal() {
+
+    if (!selectedPlayer) {
+
+      showMessage("Choisis la buteuse.");
+
+      return;
+
+    }
+
+    if (currentTeam === "maroc") {
+
+      marocScore++;
+
+    } else {
+
+      algerieScore++;
+
+    }
+
+    const isPenalty =
+      document.getElementById("penalty").checked;
 
     const minute =
-      Number(document.getElementById('minute').value);
+      Math.floor(matchSeconds / 60) + 1;
 
-    const status =
-      statusOverride ||
-      document.getElementById('status').textContent;
+    const event = {
+
+      type: "goal",
+
+      team: currentTeam,
+
+      player: selectedPlayer,
+
+      penalty: isPenalty,
+
+      minute
+
+    };
+
+    events.push(event);
+
+    closeGoalModal();
+
+    render();
+
+    await saveState();
+
+  }
+
+
+  async function addCard(team, cardType) {
+
+    const minute =
+      Math.floor(matchSeconds / 60) + 1;
+
+    events.push({
+
+      type: "card",
+
+      team,
+
+      card: cardType,
+
+      minute
+
+    });
+
+    render();
+
+    await saveState();
+
+  }
+
+
+  async function undoLast() {
+
+    const last =
+      events.pop();
+
+    if (!last) {
+
+      showMessage("Aucune action à annuler.");
+
+      return;
+
+    }
+
+    if (last.type === "goal") {
+
+      if (last.team === "maroc") {
+
+        marocScore =
+          Math.max(0, marocScore - 1);
+
+      } else {
+
+        algerieScore =
+          Math.max(0, algerieScore - 1);
+
+      }
+
+    }
+
+    render();
+
+    await saveState();
+
+  }
+
+
+  function render() {
+
+    document.getElementById("marocScore").textContent =
+      marocScore;
+
+    document.getElementById("algerieScore").textContent =
+      algerieScore;
+
+    document.getElementById("status").textContent =
+      currentStatus.toUpperCase();
+
+    updateClock();
+
+    const container =
+      document.getElementById("events");
+
+    if (!events.length) {
+
+      container.innerHTML =
+        `<div style="color:#777;font-size:14px;">
+          Aucune action pour le moment.
+        </div>`;
+
+      return;
+
+    }
+
+    container.innerHTML =
+      events
+        .slice()
+        .reverse()
+        .map(event => {
+
+          if (event.type === "goal") {
+
+            const team =
+              event.team === "maroc"
+                ? "Maroc"
+                : "Algérie";
+
+            const penalty =
+              event.penalty
+                ? " — penalty"
+                : "";
+
+            return `
+              <div class="event">
+                <span class="event-minute">
+                  ${event.minute}'
+                </span>
+
+                <span class="event-text">
+                  ⚽ ${team} — ${event.player}${penalty}
+                </span>
+              </div>
+            `;
+
+          }
+
+          const team =
+            event.team === "maroc"
+              ? "Maroc"
+              : "Algérie";
+
+          const icon =
+            event.card === "jaune"
+              ? "🟨"
+              : "🟥";
+
+          return `
+            <div class="event">
+              <span class="event-minute">
+                ${event.minute}'
+              </span>
+
+              <span class="event-text">
+                ${icon} ${team}
+              </span>
+            </div>
+          `;
+
+        })
+        .join("");
+
+  }
+
+
+  async function saveState() {
 
     try {
 
-      const response = await fetch('/api/score', {
+      const response =
+        await fetch("/api/score", {
 
-        method: 'POST',
+          method: "POST",
 
-        headers: {
-          'Content-Type': 'application/json'
-        },
+          headers: {
+            "Content-Type": "application/json"
+          },
 
-        body: JSON.stringify({
+          body: JSON.stringify({
 
-          maroc_score: marocScore,
-          algerie_score: algerieScore,
-          minute: minute,
-          status: status
+            maroc_score: marocScore,
 
-        })
+            algerie_score: algerieScore,
 
-      });
+            minute:
+              Math.floor(matchSeconds / 60),
 
-      const data = await response.json();
+            status:
+              currentStatus
+
+          })
+
+        });
 
       if (!response.ok) {
-        throw new Error(data.error || 'Erreur');
+
+        throw new Error("Erreur serveur");
+
       }
 
-      showMessage('✓ Mise à jour envoyée');
+      showMessage("✓ Mise à jour envoyée");
 
     } catch (error) {
 
-      showMessage('❌ Erreur : ' + error.message);
+      showMessage("❌ Impossible de synchroniser");
 
     }
 
   }
 
 
-  async function changeScore(team, amount) {
+  async function loadState() {
 
-    if (team === 'maroc') {
+    try {
+
+      const response =
+        await fetch("/api/score");
+
+      const data =
+        await response.json();
 
       marocScore =
-        Math.max(0, marocScore + amount);
-
-    }
-
-    if (team === 'algerie') {
+        data.maroc_score || 0;
 
       algerieScore =
-        Math.max(0, algerieScore + amount);
+        data.algerie_score || 0;
+
+      currentStatus =
+        data.status || "Avant-match";
+
+      matchSeconds =
+        (data.minute || 0) * 60;
+
+      render();
+
+    } catch (error) {
+
+      showMessage("❌ Erreur de connexion");
 
     }
-
-    document.getElementById('marocScore').textContent =
-      marocScore;
-
-    document.getElementById('algerieScore').textContent =
-      algerieScore;
-
-    await updateMatch();
-
-  }
-
-
-  async function setStatus(status) {
-
-    document.getElementById('status').textContent =
-      status;
-
-    await updateMatch(status);
 
   }
 
@@ -374,20 +929,21 @@
   function showMessage(message) {
 
     const element =
-      document.getElementById('message');
+      document.getElementById("message");
 
-    element.textContent = message;
+    element.textContent =
+      message;
 
     setTimeout(() => {
 
-      element.textContent = '';
+      element.textContent = "";
 
-    }, 2500);
+    }, 2200);
 
   }
 
 
-  loadScore();
+  loadState();
 
 </script>
 
